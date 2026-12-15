@@ -141,7 +141,13 @@ class Engine:
         for passage in passages(text):
             if self.mode == 'cuda':
                 streaming=dict(kwargs,chunk_size=8)
-                if MODELS[key]['kind']=='base':streaming['append_silence']=False
+                # End the reference with silence so cloning learns a clean stop.
+                # Without it, some voices keep emitting noise until max_new_tokens.
+                if MODELS[key]['kind']=='base':
+                    streaming['append_silence']=True
+                    # The complete target is available: prefill it instead of
+                    # feeding text step by step, which can repeat reference words.
+                    streaming['non_streaming_mode']=True
                 yield from getattr(self.model,method+'_streaming')(text=passage,**streaming)
             else:
                 wavs, sr = getattr(self.model,method)(text=passage,**kwargs)

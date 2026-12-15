@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 2.0.1 · 15 de diciembre de 2026
+
+- Restaurada la pausa final de la referencia al clonar en GPU para evitar continuaciones de ruido hasta agotar los tokens.
+- El motor Base recibe el texto completo antes de generar para evitar repetir palabras de la referencia.
+- Comprobado con dos generaciones consecutivas de la frase comunicada: 3,28 segundos de audio sin la coletilla de referencia; 19 pruebas automatizadas correctas.
+
 ## 2.0.0 · 4 de noviembre de 2026
 
 - Cinco modelos: Base 0.6B/1.7B, CustomVoice 0.6B/1.7B y VoiceDesign 1.7B.
