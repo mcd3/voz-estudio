@@ -50,7 +50,7 @@ def mount(app):
             if window and window.poll() is None:raise HTTPException(409,'Cambia la voz en el menú superior de la ventana abierta.')
             config=options()
             config['env'].update(VOZ_DIRECTO_VOCES=str(voices.resolve()),VOZ_DIRECTO_SEED=str(seed.resolve()))
-            window=sp.Popen([str(python),str(converter),'--realtek',key],cwd=seed,**config)
+            window=sp.Popen([str(python),str(converter),'--voz',key],cwd=seed,**config)
         return {'ok':True}
 
     @app.post('/api/local/texto')

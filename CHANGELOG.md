@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 2.1.2
+
+- Salida virtual de Wave Link para Teams sin depender de Realtek ni de una marca de auriculares. El conversor evita seleccionar altavoces físicos automáticamente.
+- Guía rápida en Voz y texto y pasos de instalación, privacidad y diagnóstico en el manual. La conversión de voz mantiene los ajustes de 2.1.1.
+
 ## 2.1.1
 
 - Cambio de voz durante la conversación sin cerrar el conversor ni reiniciar los dispositivos.

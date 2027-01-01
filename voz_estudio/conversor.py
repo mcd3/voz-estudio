@@ -78,9 +78,8 @@ def check():
 
 def ui():
     bank=Banco()
-    key=sys.argv[sys.argv.index('--realtek')+1]
+    key=sys.argv[sys.argv.index('--voz')+1]
     title=bank.items[key][0]
-    live=True
     requested=[key]
     import tkinter as tk
     from tkinter import ttk
@@ -88,7 +87,7 @@ def ui():
     root=tk.Tk();root.title('Seed-VC · '+title);root.geometry('720x685')
     panel=ttk.Frame(root,padding=24);panel.pack(fill='both',expand=True)
     ttk.Label(panel,text='Cambiar voz en directo',font=('Segoe UI',18,'bold')).pack(anchor='w')
-    ttk.Label(panel,text='Teams · Altavoz JBL y micro Mezcla estéreo. Mantén silenciados los altavoces Realtek.' if live else 'Usa auriculares. El audio se procesa en este equipo y no se graba.').pack(anchor='w',pady=8)
+    ttk.Label(panel,text='Teams · Micrófono Stream Mix (Elgato Virtual Audio) · Altavoz de tu elección').pack(anchor='w',pady=8)
     selector=ttk.Combobox(panel,state='disabled')
     selector.pack(fill='x',pady=6)
     selector.set(title)
@@ -101,12 +100,22 @@ def ui():
         ttk.Label(panel,text=label).pack(anchor='w',pady=(10,3))
         choices={f"{i} · {d['name']}  ({sd.query_hostapis(d['hostapi'])['name']})":i for i,d in enumerate(devs) if not any(x in d['name'].lower() for x in ('mezcla estéreo','stereo mix')) and d['max_'+typ+'_channels'] and sd.query_hostapis(d['hostapi'])['name'] in ('MME','Windows WASAPI','Windows DirectSound')}
         c=ttk.Combobox(panel,state='readonly',values=list(choices));c.pack(fill='x')
-        target='microphone array' if typ=='input' else ('altavoces (realtek' if live else 'jbl')
-        for k in choices:
-            if target in k.lower() and 'hands-free' not in k.lower() and 'WASAPI' in k:c.set(k);break
+        # Only suggest a physical capture endpoint. Never fall back to speakers.
+        if typ=='input':
+            for label,idx in choices.items():
+                name=label.lower()
+                if 'wasapi' in name and not any(w in name for w in ('wave link','wavelink','virtual','mezcla','cable','loopback')):
+                    if any(w in name for w in ('microphone','micrófono','mic ')):
+                        c.set(label)
+                        break
+        else:
+            for label,idx in choices.items():
+                if 'wasapi' in label.lower() and devs[idx]['name'].lower()=='system (elgato virtual audio)':
+                    c.set(label)
+                    break
         return lambda:choices.get(c.get())
-    mic=select('Micrófono · recomendado el del portátil','input')
-    phones=select('Salida · Realtek para Teams o JBL para ensayo privado' if live else 'Salida · confirma que son tus cascos','output')
+    mic=select('Entrada · elige el micrófono con el que hablas','input')
+    phones=select('Salida · elige un canal virtual de Wave Link para Teams','output')
     tone=tk.IntVar(value=6)
     tk.Scale(panel,variable=tone,from_=3,to=12,orient='horizontal',label='Pasos de difusión · más pasos requieren más tiempo').pack(fill='x',pady=7)
     bypass=tk.BooleanVar(value=False)
@@ -212,6 +221,11 @@ def ui():
         except Exception as e:events.put(('ready','Error de audio: '+str(e)))
     def start():
         if mic() is None or phones() is None:status.config(text='Selecciona entrada y salida.');return
+        if 'elgato virtual audio' in devs[phones()]['name'].lower():
+            if 'elgato virtual audio' in devs[mic()]['name'].lower():
+                status.config(text='Elige un micrófono físico para evitar un bucle.');return
+            if not any(d['name'].lower()=='stream mix (elgato virtual audio)' and d['max_input_channels'] for d in devs):
+                status.config(text='Abre Wave Link y comprueba Stream Mix.');return
         button.config(state='disabled');stop.clear()
         threading.Thread(target=run,args=(mic(),phones()),daemon=True).start()
     button=ttk.Button(panel,text='Iniciar',state='disabled',command=start);button.pack(side='left',expand=True,fill='x')

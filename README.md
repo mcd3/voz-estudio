@@ -183,7 +183,7 @@ node --check voz_estudio/static/app.js
 
 Las pruebas de API verifican selección de persona, persistencia de texto y JSON, MP3, nombres únicos, cancelación, errores y recuperación. Utilizan un motor simulado para no descargar pesos ni necesitar GPU en CI. La calidad y latencia real requieren pruebas en el equipo de destino.
 
-## Versión estable 2.1.1
+## Versión estable 2.1.2
 
 El recorte inicial funciona antes de la reproducción. Para recortar también al finalizar, instala FFmpeg en el PATH.
 Los modelos, las voces, las grabaciones y las herramientas externas quedan fuera de Git.
@@ -195,8 +195,8 @@ Dictar requiere motor/target/release/tinyasr.dll y motor/models con en-es-it-pt.
 Voz y texto usa SeedVC/.venv/Scripts/python.exe para ejecutar transcribir.py con el archivo local y leer el resultado con sufijo .tinyasr.txt.
 Abre Voz y texto, elige la voz inicial y pulsa Iniciar en el conversor. Cambia la voz en el menú superior sin reiniciar la captura. El parecido depende de la referencia y de la voz de entrada.
 El selector requiere una instalación local compatible de Seed-VC en SeedVC, con real-time-gui.py, entorno .venv con CUDA, sounddevice y soxr, campplus_cn_common.bin y weights/{seed.pth,local.yml,hift.pt}. Los modelos y programas externos quedan fuera del repositorio.
-Mezcla estéreo puede transmitir todos los sonidos de la salida Realtek, incluso silenciada. Usa auriculares independientes para el retorno de Teams.
+Para Teams se ha probado Wave Link 3.5 en Windows 11. Selecciona System (Elgato Virtual Audio) en la salida del conversor y Stream Mix (Elgato Virtual Audio) como micrófono en Teams. Reserva System para el conversor. Consulta la sección 14 del manual.
 
 ### Desarrollo
 
-Conservar la etiqueta v2.1.1. Hacer las pruebas en otra rama, con una versión de desarrollo, un puerto distinto y VOZ_DATA_DIR independiente.
+Conservar la etiqueta v2.1.2. Hacer las pruebas en otra rama, con una versión de desarrollo, un puerto distinto y VOZ_DATA_DIR independiente.
