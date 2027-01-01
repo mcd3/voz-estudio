@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 2.1.1
+
+- Cambio de voz durante la conversación sin cerrar el conversor ni reiniciar los dispositivos.
+- Precarga de referencias del catálogo local y selección por bloque con Seed-VC. El motor y los parámetros de conversión se mantienen.
+
 ## 2.1.0
 
 - El codificador descarta el silencio inicial antes de reproducir y conserva 200 ms de margen. Las pausas interiores se mantienen.

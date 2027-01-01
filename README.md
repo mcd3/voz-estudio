@@ -183,7 +183,7 @@ node --check voz_estudio/static/app.js
 
 Las pruebas de API verifican selección de persona, persistencia de texto y JSON, MP3, nombres únicos, cancelación, errores y recuperación. Utilizan un motor simulado para no descargar pesos ni necesitar GPU en CI. La calidad y latencia real requieren pruebas en el equipo de destino.
 
-## Versión estable 2.1.0
+## Versión estable 2.1.1
 
 El recorte inicial funciona antes de la reproducción. Para recortar también al finalizar, instala FFmpeg en el PATH.
 Los modelos, las voces, las grabaciones y las herramientas externas quedan fuera de Git.
@@ -193,9 +193,10 @@ Los modelos, las voces, las grabaciones y las herramientas externas quedan fuera
 La variable VOZ_TINYASR_DIR señala el directorio de integración (por defecto TinyASR dentro del perfil).
 Dictar requiere motor/target/release/tinyasr.dll y motor/models con en-es-it-pt.tzf y silero_vad.onnx.
 Voz y texto usa SeedVC/.venv/Scripts/python.exe para ejecutar transcribir.py con el archivo local y leer el resultado con sufijo .tinyasr.txt.
-El conversor requiere el adaptador local SeedVC/directo.py con la opción --realtek seguida del identificador de voz y el mismo catálogo de voces.
-Estos adaptadores y los pesos no forman parte del instalador estándar. Mezcla estéreo puede transmitir todos los sonidos de la salida Realtek.
+Abre Voz y texto, elige la voz inicial y pulsa Iniciar en el conversor. Cambia la voz en el menú superior sin reiniciar la captura. El parecido depende de la referencia y de la voz de entrada.
+El selector requiere una instalación local compatible de Seed-VC en SeedVC, con real-time-gui.py, entorno .venv con CUDA, sounddevice y soxr, campplus_cn_common.bin y weights/{seed.pth,local.yml,hift.pt}. Los modelos y programas externos quedan fuera del repositorio.
+Mezcla estéreo puede transmitir todos los sonidos de la salida Realtek, incluso silenciada. Usa auriculares independientes para el retorno de Teams.
 
 ### Desarrollo
 
-Conservar la etiqueta v2.1.0. Hacer las pruebas en otra rama, con una versión de desarrollo, un puerto distinto y VOZ_DATA_DIR independiente.
+Conservar la etiqueta v2.1.1. Hacer las pruebas en otra rama, con una versión de desarrollo, un puerto distinto y VOZ_DATA_DIR independiente.

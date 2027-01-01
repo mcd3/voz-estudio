@@ -63,11 +63,14 @@
 <div class="heading"><div><div class="eyebrow">EN ESTE EQUIPO</div><h1>Voz y texto</h1><p>Convierte tu voz en directo o transcribe una grabación en español.</p></div></div>
 <div class="workspace">
 <div class="card editor"><div class="section-title"><h2>Voz para Teams</h2><span class="subtle">SEED-VC</span></div>
-<label for="localVoice">Mis voces</label><select id="localVoice"></select>
-<p>1. En Teams elige primero <b>JBL</b> como altavoz y después <b>Mezcla estéreo (Realtek)</b> como micrófono.</p>
-<p>2. Abre el conversor. Usa el micro del portátil y la salida Realtek a volumen bajo. Pulsa <b>Iniciar</b>.</p>
-<p>3. Al terminar pulsa Esc y recupera el micrófono habitual en Teams. Cierra el conversor para cambiar de voz.</p>
-<p class="footnote">Realtek suena en la habitación. La llamada puede recibir cualquier sonido de esa salida, incluso al detener el conversor. Para ensayar en privado elige JBL en el conversor.</p>
+<p><a href="/static/manual.html#teams" target="_blank" rel="noopener">Guía de Teams y cambio de voz</a></p><label for="localVoice">Mis voces</label><select id="localVoice"></select>
+<h3>Antes de cada llamada</h3>
+<p>1. Conecta los <b>JBL</b> y silencia solo los <b>altavoces Realtek</b> en Windows.</p>
+<p>2. En Teams, comprueba que el altavoz sea <b>JBL</b> y el micrófono <b>Mezcla estéreo (Realtek)</b>.</p>
+<p>3. Elige la voz y pulsa <b>Abrir conversor</b>. Usa el micro del portátil y la salida Realtek. Deja desmarcada la comparación con el micro original y pulsa <b>Iniciar</b>.</p>
+<p><b>Durante la llamada</b> cambia la voz desde el menú superior del conversor mientras hablas. Por los JBL escucharás a los demás.</p>
+<p><b>Al terminar</b> silencia el micro en Teams, pulsa Esc en el conversor y ciérralo. Recupera el micrófono habitual en Teams antes de reactivar los altavoces.</p>
+<p class="footnote">Comprueba que Mezcla estéreo siga transmitiendo con los altavoces silenciados. Depende del equipo. Otras aplicaciones que usen esa salida también pueden oírse en la llamada.</p>
 <button class="primary" id="openVoice">Abrir conversor</button><p role="status" id="liveMsg"></p></div>
 <div class="card editor"><div class="section-title"><h2>Audio a texto</h2><span class="subtle">TINYASR</span></div>
 <label for="localFile">Audio o nota de Telegram · hasta 500 MB</label><input id="localFile" type="file" accept="audio/*,.ogg,.opus,.m4a,.webm">

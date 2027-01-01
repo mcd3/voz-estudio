@@ -5,6 +5,7 @@ from fastapi import Request, HTTPException, UploadFile
 from .storage import DATA
 root=Path(os.environ.get('VOZ_TINYASR_DIR', Path.home()/'TinyASR')).resolve()
 seed=root/'SeedVC'
+converter=Path(__file__).with_name('conversor.py').resolve()
 python=seed/'.venv/Scripts/python.exe'
 voices=DATA/'voices'
 lock=threading.Lock()
@@ -43,11 +44,13 @@ def mount(app):
         global window
         local(request)
         if key not in catalog():raise HTTPException(404,'Voz no disponible.')
-        if not python.is_file() or not (seed/'directo.py').is_file():
+        if not python.is_file() or not (seed/'real-time-gui.py').is_file() or not converter.is_file():
             raise HTTPException(503,'Configura Seed-VC en VOZ_TINYASR_DIR.')
         with lock:
-            if window and window.poll() is None:raise HTTPException(409,'Cierra la ventana de Seed-VC antes de cambiar de voz.')
-            window=sp.Popen([str(python),'directo.py','--realtek',key],cwd=seed,**options())
+            if window and window.poll() is None:raise HTTPException(409,'Cambia la voz en el menú superior de la ventana abierta.')
+            config=options()
+            config['env'].update(VOZ_DIRECTO_VOCES=str(voices.resolve()),VOZ_DIRECTO_SEED=str(seed.resolve()))
+            window=sp.Popen([str(python),str(converter),'--realtek',key],cwd=seed,**config)
         return {'ok':True}
 
     @app.post('/api/local/texto')
