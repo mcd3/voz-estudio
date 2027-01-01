@@ -48,7 +48,23 @@ document.querySelectorAll('.nav[data-page]').forEach(node => node.onclick = () =
 window.addEventListener('hashchange', () => navigate(location.hash.slice(1)));
 $('add-voice').onclick = () => { location.hash = 'voces'; $('name').focus(); };
 $('text').oninput = () => { $('characters').textContent = $('text').value.length.toLocaleString('es-ES') + ' / 50.000 caracteres'; };
-$('example').onclick = () => { $('text').value = 'Hola. Esta es una prueba de Voz Estudio. Podemos convertir cualquier texto en una grabación y conservarla junto a su fecha y su transcripción.'; $('text').oninput(); };
+const readings = {
+  15: 'Esta mañana, al cruzar la plaza del barrio, vi a Rosa con un perro pequeño. ¿Sabes qué llevaba en la boca? ¡Una zapatilla roja! La dejó junto a la fuente y salió corriendo detrás de una mariposa.',
+  20: '¿Te apetece venir a cenar el viernes? Voy a preparar arroz con verduras, como lo hacía mi abuela. Primero doraba el ajo y después añadía un poco de pimiento rojo. ¡Qué bien olía la cocina! Si llegas temprano, bajamos juntos a comprar el pan.',
+  30: 'El sábado por la mañana, mi hermana y yo salimos en bicicleta hacia el río. Al cruzar el puente de madera, oímos un ruido extraño entre las hojas. ¿Qué crees que era? Un cachorro con las orejas enormes y el hocico lleno de barro. ¡Menudo susto nos dio! Enseguida apareció su dueña, que lo buscaba por todo el parque. Al vernos, se echó a reír.'
+};
+function selectReading(seconds) {
+  $('voice-duration').value = $('reading-duration').value = seconds;
+  $('reading-sample').textContent = readings[seconds];
+}
+for (const id of ['reading-duration', 'voice-duration']) {
+  $(id).onchange = event => selectReading(event.target.value);
+}
+selectReading($('reading-duration').value);
+$('example').onclick = () => {
+  $('text').value = readings[$('reading-duration').value];
+  $('text').oninput();
+};
 $('voice').onchange = () => localStorage.setItem('voz-estudio-selected', $('voice').value);
 
 function updateOptions(select, allLabel = null) {
@@ -194,6 +210,14 @@ $('refresh').onclick = () => loadHistory().catch(error=>notice(error.message,tru
 $('more').onclick = () => { historyLimit+=50;loadHistory().catch(error=>notice(error.message,true)); };
 async function refreshStatus() {
   const status = await api('/api/status');
+  const panel = $('motor-progress'), p = status.progress;
+  panel.hidden = status.engine !== 'loading' || !p;
+  if (!panel.hidden) {
+    $('motor-stage').textContent = `Fase ${p.number} de ${p.total} · ${p.stage}`;
+    $('motor-time').textContent = `${Math.floor(p.seconds/60)}:${String(p.seconds%60).padStart(2,'0')}`;
+    $('motor-bar').max = p.total;
+    $('motor-bar').value = p.number - 1;
+  }
   $('record-count').textContent = status.recordings;
   $('engine').textContent = status.engine==='designing'?'Creando una voz':status.engine==='loading'?'Preparando motor':status.engine==='ready'?`${status.device==='cuda'?'GPU':'CPU'} · ${status.loaded_model || 'motor preparado'}`:status.engine==='error'?'Motor pendiente de revisar':'Motor en espera';
   engineAvailable = status.engine === 'ready' || status.engine === 'error';
@@ -217,4 +241,9 @@ async function poll() {
 navigate(location.hash.slice(1));
 Promise.all([refreshVoices(),refreshStatus()]).catch(error=>notice(error.message,true));
 setInterval(poll,1200);
-setInterval(()=>refreshStatus().catch(()=>{}),6000);
+async function monitorEngine() {
+  try { await refreshStatus(); }
+  catch { /* El servidor puede estar reiniciándose. */ }
+  setTimeout(monitorEngine, $('motor-progress').hidden ? 6000 : 1000);
+}
+setTimeout(monitorEngine, 1000);

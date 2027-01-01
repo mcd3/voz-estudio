@@ -13,6 +13,7 @@ class StartupTests(unittest.TestCase):
         entered, release = threading.Event(), threading.Event()
         class SlowEngine:
             state, mode, error = 'idle', None, None
+            def progress(self): return None
             def load(self):
                 entered.set()
                 release.wait(5)

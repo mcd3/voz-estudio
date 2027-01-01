@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 2.1.3
+
+- Tres lecturas en español y referencias de voz de hasta 30 segundos para registros nuevos.
+- Barra de preparación del motor con cinco fases y tiempo transcurrido. Manual actualizado.
+
 ## 2.1.2
 
 - Salida virtual de Wave Link para Teams sin depender de Realtek ni de una marca de auriculares. El conversor evita seleccionar altavoces físicos automáticamente.

@@ -17,6 +17,8 @@ os.environ.setdefault('HF_HUB_DISABLE_IMPLICIT_TOKEN', '1')
 os.environ.setdefault('TOKENIZERS_PARALLELISM', 'false')
 
 
+MAX_REFERENCE_SECONDS = 30
+
 def prepare_voice(identifier):
     path = store.voice_path(identifier)
     store.update(path, status='processing', error=None)
@@ -33,15 +35,16 @@ def prepare_voice(identifier):
         if not speech:
             raise ValueError('No se ha reconocido habla. Prueba una muestra más clara.')
         start = max(0, speech[0].start - 0.1)
-        chosen = [s for s in speech if s.end - start <= 20]
+        chosen = [s for s in speech if s.end - start <= MAX_REFERENCE_SECONDS]
         if chosen:
-            end = min(len(audio) / 24000, chosen[-1].end + 0.1)
+            end = min(start + MAX_REFERENCE_SECONDS, len(audio) / 24000, chosen[-1].end + 0.1)
             text = ' '.join(s.text.strip() for s in chosen)
         else:
-            end = min(start + 18, len(audio) / 24000)
+            end = min(start + MAX_REFERENCE_SECONDS, len(audio) / 24000)
             partial, _ = model.transcribe(resample_poly(audio[int(start * 24000):int(end * 24000)], 2, 3), language=reference_language)
             text = ' '.join(s.text.strip() for s in partial)
-        reference = audio[int(start * 24000):int(end * 24000)]
+        first = int(start * 24000)
+        reference = audio[first:min(int(end * 24000), first + MAX_REFERENCE_SECONDS * 24000)]
         if len(reference) < 3 * 24000 or not text:
             raise ValueError('La muestra no contiene suficiente habla. Graba entre 10 y 30 segundos.')
         sf.write(folder / 'reference.wav', reference, 24000)
@@ -72,6 +75,21 @@ class Engine:
         self.model_key = None
         self.revision = None
 
+        self.load_steps = ()
+
+    def step(self, label):
+        self.load_steps += ((label, time.monotonic()),)
+
+    def progress(self):
+        steps = self.load_steps
+        if not steps:
+            return None
+        return dict(stage=steps[-1][0], number=min(5, len(steps)), total=5,
+                    seconds=int(steps[-1][1] - steps[0][1] if self.state != 'loading'
+                                else time.monotonic() - steps[0][1]),
+                    timings={label: round(end-start, 2)
+                             for (label,start),(_,end) in zip(steps, steps[1:])})
+
     def unload(self):
         import gc
         self.model = None
@@ -87,26 +105,35 @@ class Engine:
         if self.model is not None and self.model_key==key:
             return False
         if self.model is not None:self.unload()
+        self.load_steps = ()
+        self.step('Iniciando PyTorch')
         self.state = 'loading'
         try:
             import torch
+            self.step('Comprobando la aceleración y el modelo local')
             if torch.cuda.is_available():torch.cuda.reset_peak_memory_stats()
             torch.set_num_threads(4)
             folder = model_path(store.MODEL_CACHE,key)
             if folder is None:
                 raise RuntimeError('Falta '+MODELS[key]['label']+'. Ejecuta Instalar-Modelos-Qwen.cmd.')
             cuda = torch.cuda.is_available() and os.environ.get('VOZ_DEVICE', 'auto') != 'cpu'
+            self.step('Cargando las librerías de voz')
             if cuda:
                 from faster_qwen3_tts import FasterQwen3TTS
+                self.step('Cargando el modelo en la GPU')
                 self.model = FasterQwen3TTS.from_pretrained(str(folder), device='cuda', dtype=torch.bfloat16,
                                    attn_implementation='sdpa', local_files_only=True, max_seq_len=2048)
+                self.step('Preparando la generación con CUDA')
                 self.model.warmup(prefill_len=300)
                 self.mode = 'cuda'
             else:
                 from qwen_tts import Qwen3TTSModel
+                self.step('Cargando el modelo en la CPU')
                 self.model = Qwen3TTSModel.from_pretrained(str(folder), device_map='cpu', dtype=torch.float32,
                                          attn_implementation='sdpa', local_files_only=True)
+                self.step('Finalizando la preparación en CPU')
                 self.mode = 'cpu'
+            self.step('Motor preparado')
             self.state, self.error = 'ready', None
             self.model_key, self.revision = key, folder.name
             return True

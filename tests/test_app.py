@@ -16,6 +16,7 @@ from voz_estudio import storage
 
 class FakeEngine:
     state, mode, error = 'idle', None, None
+    def progress(self): return None
     def __init__(self):
         self.used_voices = []
     def load(self, key='base06'):

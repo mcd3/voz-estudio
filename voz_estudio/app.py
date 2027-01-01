@@ -98,6 +98,7 @@ def status():
         pending = len(cancel_flags) + len(design_jobs)
     return {'app': 'voz-estudio', 'pid': os.getpid(), 'instance': os.environ.get('VOZ_INSTANCE', ''),
             'version': __version__, 'engine': engine.state, 'device': engine.mode, 'error': engine.error,
+            'progress': engine.progress(),
             'loaded_model': getattr(engine,'model_key',None),
             'pending_jobs': pending, 'design_model_available': design_model_path(store.MODEL_CACHE) is not None,
             'voices': len(store.voices()), 'recordings': len(store.records())}

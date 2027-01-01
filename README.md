@@ -11,7 +11,7 @@ Abre **Manual de uso** desde la aplicación. Incluye una guía paso a paso para 
 ## Qué puedes hacer
 
 - Registrar una voz con un nombre y una muestra WAV, MP3, M4A, FLAC u otro formato compatible con FFmpeg/PyAV.
-- Preparar automáticamente una referencia de hasta unos 20 segundos y su transcripción, sin subir la grabación a servicios externos.
+- Preparar automáticamente una referencia de hasta 30 segundos y su transcripción, sin subir la grabación a servicios externos.
 - Elegir entre Base 0.6B/1.7B, CustomVoice 0.6B/1.7B y VoiceDesign 1.7B, con idioma y ajustes de generación. Con NVIDIA se utiliza Faster Qwen3-TTS y CUDA Graphs.
 - Crear muestras desde una descripción o una voz incluida y guardarlas como voces clonables.
 - Comparar los tamaños 0.6B y 1.7B con el mismo texto y ajustes, separando carga, síntesis, primer audio y VRAM, y guardando valoraciones de escucha.
@@ -183,7 +183,9 @@ node --check voz_estudio/static/app.js
 
 Las pruebas de API verifican selección de persona, persistencia de texto y JSON, MP3, nombres únicos, cancelación, errores y recuperación. Utilizan un motor simulado para no descargar pesos ni necesitar GPU en CI. La calidad y latencia real requieren pruebas en el equipo de destino.
 
-## Versión estable 2.1.2
+## Versión estable 2.1.3
+
+Generar audio y Mis voces comparten tres lecturas de 15, 20 y 30 segundos aproximados. La barra indica las fases completadas y el tiempo de preparación transcurrido.
 
 El recorte inicial funciona antes de la reproducción. Para recortar también al finalizar, instala FFmpeg en el PATH.
 Los modelos, las voces, las grabaciones y las herramientas externas quedan fuera de Git.
@@ -199,4 +201,4 @@ Para Teams se ha probado Wave Link 3.5 en Windows 11. Selecciona System (Elgato 
 
 ### Desarrollo
 
-Conservar la etiqueta v2.1.2. Hacer las pruebas en otra rama, con una versión de desarrollo, un puerto distinto y VOZ_DATA_DIR independiente.
+Conservar la etiqueta v2.1.3. Hacer las pruebas en otra rama, con una versión de desarrollo, un puerto distinto y VOZ_DATA_DIR independiente.
