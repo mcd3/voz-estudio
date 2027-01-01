@@ -182,3 +182,20 @@ node --check voz_estudio/static/app.js
 ```
 
 Las pruebas de API verifican selección de persona, persistencia de texto y JSON, MP3, nombres únicos, cancelación, errores y recuperación. Utilizan un motor simulado para no descargar pesos ni necesitar GPU en CI. La calidad y latencia real requieren pruebas en el equipo de destino.
+
+## Versión estable 2.1.0
+
+El recorte inicial funciona antes de la reproducción. Para recortar también al finalizar, instala FFmpeg en el PATH.
+Los modelos, las voces, las grabaciones y las herramientas externas quedan fuera de Git.
+
+### Integraciones locales opcionales en Windows
+
+La variable VOZ_TINYASR_DIR señala el directorio de integración (por defecto TinyASR dentro del perfil).
+Dictar requiere motor/target/release/tinyasr.dll y motor/models con en-es-it-pt.tzf y silero_vad.onnx.
+Voz y texto usa SeedVC/.venv/Scripts/python.exe para ejecutar transcribir.py con el archivo local y leer el resultado con sufijo .tinyasr.txt.
+El conversor requiere el adaptador local SeedVC/directo.py con la opción --realtek seguida del identificador de voz y el mismo catálogo de voces.
+Estos adaptadores y los pesos no forman parte del instalador estándar. Mezcla estéreo puede transmitir todos los sonidos de la salida Realtek.
+
+### Desarrollo
+
+Conservar la etiqueta v2.1.0. Hacer las pruebas en otra rama, con una versión de desarrollo, un puerto distinto y VOZ_DATA_DIR independiente.

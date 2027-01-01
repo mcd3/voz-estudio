@@ -36,10 +36,10 @@ async function api(url, options = {}) {
   return response.json();
 }
 function navigate(next) {
-  page = ['generar','voces','crear','comparar','biblioteca'].includes(next) ? next : 'generar';
+  page = ['generar','voces','crear','comparar','biblioteca','directo'].includes(next) ? next : 'generar';
   document.querySelectorAll('.page').forEach(node => node.hidden = node.id !== page);
   document.querySelectorAll('.nav').forEach(node => node.classList.toggle('active', node.dataset.page === page));
-  $('page-label').textContent = {generar:'Generar audio',voces:'Mis voces',crear:'Crear una voz',comparar:'Comparar modelos',biblioteca:'Biblioteca'}[page];
+  $('page-label').textContent = {generar:'Generar audio',voces:'Mis voces',crear:'Crear una voz',comparar:'Comparar modelos',biblioteca:'Biblioteca',directo:'Voz y texto'}[page];
   if (page === 'biblioteca') loadHistory().catch(error => notice(error.message, true));
   if (page === 'crear' && typeof refreshDesigns === 'function') refreshDesigns().catch(error => notice(error.message,true));
   if (page === 'comparar' && typeof refreshComparisons === 'function') refreshComparisons().catch(error=>notice(error.message,true));
@@ -147,7 +147,7 @@ $('generate-form').onsubmit = async event => {
   $('generate-button').disabled = true; notice(''); resetPlayer(); $('downloads').hidden = true;
   try {
     const record = await api('/api/recordings', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...generationOptions(),text:$('text').value})});
-    activeId = record.id; showRecord(record); startPlayback(record.id); await refreshStatus();
+    activeId = record.id; showRecord(record); if(record.characters > 80) startPlayback(record.id); await refreshStatus();
   } catch (error) { $('generate-button').disabled = !engineAvailable; notice(error.message, true); }
 };
 $('cancel').onclick = async () => { if (!activeId) return; try { await api(`/api/recordings/${activeId}/cancel`, {method:'POST'}); $('progress').textContent = 'Cancelando al terminar el fragmento en curso…'; } catch (error) { notice(error.message, true); } };

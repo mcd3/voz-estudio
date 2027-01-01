@@ -9,8 +9,9 @@ def main():
     args = parser.parse_args()
     import os
     os.environ['VOZ_INSTANCE'] = args.instance
-    print(f'Voz Estudio: http://127.0.0.1:{args.port}', flush=True)
-    uvicorn.run('voz_estudio.app:app', host='127.0.0.1', port=args.port)
+    host = os.environ.get('VOZ_HOST', '127.0.0.1')
+    print(f'Voz Estudio: http://{host}:{args.port}', flush=True)
+    uvicorn.run('voz_estudio.app:app', host=host, port=args.port)
 
 
 if __name__ == '__main__':

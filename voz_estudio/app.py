@@ -361,6 +361,13 @@ def perform_generation(identifier, flag):
         try:
             elapsed=time.perf_counter()-start
             duration=encoder.samples/encoder.sr if encoder else 0
+            if final_status == 'completed' and duration > 0:
+                try:
+                    from .recorte_luna import trim
+                    duration = trim(audio, duration)
+                except Exception:
+                    logging.exception('Se mantiene el audio original sin recortar')
+
             inference=max(0,elapsed-prepared)
             store.update(path, status=final_status, error=error, finished_at=store.now().isoformat(),
                          processing_s=round(elapsed,3), first_audio_s=round(first,3) if first else None,
@@ -542,3 +549,16 @@ def export():
     return JSONResponse({'schema_version': 1, 'exported_at': store.now().isoformat(),
                          'voices': store.voices(), 'recordings': store.records()},
                         headers={'Content-Disposition': 'attachment; filename="voz-estudio-historial.json"'})
+
+# AGORA_VOZ_EPHEMERAL_BRIDGE
+from .agora_live import mount as _mount_agora
+_mount_agora(app, engine=engine, generation_pool=generation_pool, store=store,
+    validate=validate, model_path=model_path, cancel_flags=cancel_flags,
+    jobs_lock=jobs_lock, design_jobs=design_jobs, shutting_down=shutting_down,
+    RequestModel=GenerateRequest)
+
+from .dictado import mount as mount_dictado
+mount_dictado(app)
+
+from .voz_local import mount as mount_local
+mount_local(app)

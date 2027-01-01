@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102d2c"><title>Voz Estudio</title><link rel="stylesheet" href="/static/style.css"></head>
 <body>
 <aside><a class="brand" href="#generar"><span class="brand-icon">◒</span><span>Voz<span class="light">Estudio</span><small>TU ESTUDIO DE VOZ LOCAL</small></span></a>
-<nav aria-label="Principal"><button class="nav active" data-page="generar"><span>◉</span> Generar audio</button><button class="nav" data-page="voces"><span>◈</span> Mis voces <b id="voice-count">0</b></button><button class="nav" data-page="biblioteca"><span>▤</span> Biblioteca <b id="record-count">0</b></button><button class="nav" data-page="crear"><span>✦</span> Crear una voz</button><button class="nav" data-page="comparar"><span>⇄</span> Comparar</button><a class="nav" href="/static/manual.html" target="_blank" rel="noopener"><span>?</span> Manual de uso</a></nav>
+<nav aria-label="Principal"><button class="nav active" data-page="generar"><span>◉</span> Generar audio</button><button class="nav" data-page="voces"><span>◈</span> Mis voces <b id="voice-count">0</b></button><button class="nav" data-page="biblioteca"><span>▤</span> Biblioteca <b id="record-count">0</b></button><button class="nav" data-page="crear"><span>✦</span> Crear una voz</button><button class="nav" data-page="comparar"><span>⇄</span> Comparar</button><button class="nav" id="navLocal" hidden data-page="directo"><span>♫</span> Voz y texto</button><a class="nav" href="/static/manual.html" target="_blank" rel="noopener"><span>?</span> Manual de uso</a></nav>
 <div class="aside-bottom"><div><i class="dot"></i> Procesamiento local</div><p>Tus voces, textos y audios permanecen en este ordenador.</p><small>VOZ ESTUDIO · v2.0.0</small></div></aside>
 <main>
 <header><div class="breadcrumb">ESPACIO DE TRABAJO <span>/</span> <b id="page-label">Generar audio</b></div><div id="engine" class="badge">Motor en espera</div></header>
@@ -59,4 +59,20 @@
 <section id="comparar" class="page" hidden><div class="heading"><div><div class="eyebrow">ESCUCHA Y MIDE</div><h1>Compara con el mismo texto.</h1><p>En Generar audio elige una voz e idioma y pulsa Comparar. Se prueba cada modelo dos veces: carga nueva y repetición.</p></div></div>
 <section class="card"><label for="comparison-history">Comparaciones guardadas</label><select id="comparison-history"><option value="">Todavía no hay comparaciones</option></select><p id="comparison-summary" role="status"></p><p class="footnote">RTF = segundos de síntesis / segundos de audio. Menor es más rápido. La carga se mide aparte. Las notas de calidad son tuyas, tras escuchar; los tiempos no determinan la calidad.</p></section><div id="comparison-list" class="history-list" style="margin-top:20px"></div></section>
 <footer>Hecho para crear, escuchar y conservar. <span>Qwen3-TTS · Voz natural</span></footer>
-</main><script src="/static/app.js" defer></script><script src="/static/options.js" defer></script><script src="/static/design.js" defer></script><script src="/static/comparisons.js" defer></script></body></html>
+<section class="page" hidden id="directo">
+<div class="heading"><div><div class="eyebrow">EN ESTE EQUIPO</div><h1>Voz y texto</h1><p>Convierte tu voz en directo o transcribe una grabación en español.</p></div></div>
+<div class="workspace">
+<div class="card editor"><div class="section-title"><h2>Voz para Teams</h2><span class="subtle">SEED-VC</span></div>
+<label for="localVoice">Mis voces</label><select id="localVoice"></select>
+<p>1. En Teams elige primero <b>JBL</b> como altavoz y después <b>Mezcla estéreo (Realtek)</b> como micrófono.</p>
+<p>2. Abre el conversor. Usa el micro del portátil y la salida Realtek a volumen bajo. Pulsa <b>Iniciar</b>.</p>
+<p>3. Al terminar pulsa Esc y recupera el micrófono habitual en Teams. Cierra el conversor para cambiar de voz.</p>
+<p class="footnote">Realtek suena en la habitación. La llamada puede recibir cualquier sonido de esa salida, incluso al detener el conversor. Para ensayar en privado elige JBL en el conversor.</p>
+<button class="primary" id="openVoice">Abrir conversor</button><p role="status" id="liveMsg"></p></div>
+<div class="card editor"><div class="section-title"><h2>Audio a texto</h2><span class="subtle">TINYASR</span></div>
+<label for="localFile">Audio o nota de Telegram · hasta 500 MB</label><input id="localFile" type="file" accept="audio/*,.ogg,.opus,.m4a,.webm">
+<p class="footnote">El reconocimiento se hace en este portátil. Para dictar con el micrófono ve a Generar audio.</p>
+<button class="primary" id="asrStart">Transcribir</button><p role="status" id="asrMsg"></p>
+<label for="asrText">Transcripción editable</label><textarea rows="8" style="width:100%" id="asrText"></textarea>
+<button class="secondary" id="saveTxt">Guardar TXT</button> <button class="secondary" id="passTxt">Añadir a Generar audio</button></div></div></section>
+</main><script src="/static/app.js?v=local2" defer></script><script src="/static/options.js" defer></script><script src="/static/design.js" defer></script><script src="/static/comparisons.js" defer></script><script defer src="/static/dictado.js"></script><script defer src="/static/local.js"></script></body></html>

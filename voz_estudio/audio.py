@@ -33,6 +33,7 @@ def load_audio(path, limit_seconds=120):
 
 class MP3Encoder:
     def __init__(self, sr):
+        self.leading = np.empty(0, dtype=np.float32)
         self.output = io.BytesIO()
         self.container = av.open(self.output, mode='w', format='mp3', options={'write_xing': '0', 'id3v2_version': '0'})
         self.stream = self.container.add_stream('libmp3lame', rate=sr)
@@ -50,6 +51,17 @@ class MP3Encoder:
         samples = np.asarray(samples, dtype=np.float32).reshape(1, -1)
         if not samples.size:
             return b''
+        # Keep a rolling pre-roll until the first audible sample, before streaming.
+        if self.leading is not None:
+            flat = samples.ravel()
+            active = np.flatnonzero(np.abs(flat) >= 10**(-55/20))
+            margin = round(self.sr * 0.20)
+            if not active.size:
+                self.leading = np.concatenate((self.leading, flat[-margin:]))[-margin:].copy()
+                return b''
+            start = max(0, len(self.leading) + int(active[0]) - margin)
+            samples = np.concatenate((self.leading, flat))[start:].reshape(1,-1)
+            self.leading = None
         frame = av.AudioFrame.from_ndarray(samples, format='fltp', layout='mono')
         frame.sample_rate, frame.pts = self.sr, self.samples
         self.samples += samples.shape[-1]

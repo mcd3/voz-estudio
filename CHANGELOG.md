@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 2.1.0
+
+- El codificador descarta el silencio inicial antes de reproducir y conserva 200 ms de margen. Las pausas interiores se mantienen.
+- Se recortan los extremos del MP3 con FFmpeg y se reintenta el reemplazo si Windows bloquea el archivo. Hasta 80 caracteres se espera al MP3 final.
+- Se incorporan síntesis temporal y conexiones opcionales con TinyASR y Seed-VC.
+
 ## 2.0.1 · 15 de diciembre de 2026
 
 - Restaurada la pausa final de la referencia al clonar en GPU para evitar continuaciones de ruido hasta agotar los tokens.
