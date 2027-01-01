@@ -87,6 +87,38 @@ def update(path, **fields):
         return data
 
 
+def install_collection():
+    """Publish each bundled reference atomically, leaving existing voices intact."""
+    import hashlib
+    import shutil
+    bundle = Path(__file__).with_name('estudio30')
+    for item in read_json(bundle / 'catalog.json'):
+        identifier = valid_id(item['id'])
+        dest = voice_path(identifier).parent
+        if dest.exists():
+            continue
+        audio = (bundle / (identifier + '.wav')).read_bytes()
+        if hashlib.sha256(audio).hexdigest() != item['sha256']:
+            raise ValueError('Referencia dañada en el catálogo: ' + item['name'])
+        stage = Path(tempfile.mkdtemp(dir=DATA, prefix='estudio30-'))
+        try:
+            for name in ('reference.wav', 'original.audio'):
+                (stage / name).write_bytes(audio)
+            (stage / 'reference.txt').write_text(item['transcript'], encoding='utf-8')
+            stamp = now().isoformat()
+            write_json(stage / 'voice.json', dict(item, schema_version=1, status='ready',
+                       created_at=stamp, ready_at=stamp, error=None,
+                       original_filename='qwen-sample.wav', original_duration_s=item['duration_s']))
+            try:
+                stage.rename(dest)
+            except OSError:
+                if not dest.is_dir():
+                    raise
+        finally:
+            if stage.exists():
+                shutil.rmtree(stage)
+
+
 def voices():
     with LOCK:
         return sorted((read_json(p) for p in folder('voices').glob('*/voice.json')),

@@ -183,12 +183,14 @@ node --check voz_estudio/static/app.js
 
 Las pruebas de API verifican selección de persona, persistencia de texto y JSON, MP3, nombres únicos, cancelación, errores y recuperación. Utilizan un motor simulado para no descargar pesos ni necesitar GPU en CI. La calidad y latencia real requieren pruebas en el equipo de destino.
 
-## Versión estable 2.1.3
+## Versión estable 2.1.4
+
+**Catálogo** incluye 30 voces sintéticas en español creadas con Qwen3-TTS VoiceDesign. Filtra por voz, acento orientativo y uso. Las favoritas se guardan en el navegador. Las referencias WAV y las fichas de la colección se distribuyen en `voz_estudio/estudio30` y se instalan automáticamente sin sobrescribir datos personales.
 
 Generar audio y Mis voces comparten tres lecturas de 15, 20 y 30 segundos aproximados. La barra indica las fases completadas y el tiempo de preparación transcurrido.
 
 El recorte inicial funciona antes de la reproducción. Para recortar también al finalizar, instala FFmpeg en el PATH.
-Los modelos, las voces, las grabaciones y las herramientas externas quedan fuera de Git.
+Los modelos, las voces personales, las grabaciones y las herramientas externas quedan fuera de Git.
 
 ### Integraciones locales opcionales en Windows
 
@@ -201,4 +203,4 @@ Para Teams se ha probado Wave Link 3.5 en Windows 11. Selecciona System (Elgato 
 
 ### Desarrollo
 
-Conservar la etiqueta v2.1.3. Hacer las pruebas en otra rama, con una versión de desarrollo, un puerto distinto y VOZ_DATA_DIR independiente.
+Conservar la etiqueta v2.1.4. Hacer las pruebas en otra rama, con una versión de desarrollo, un puerto distinto y VOZ_DATA_DIR independiente.

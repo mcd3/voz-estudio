@@ -44,6 +44,7 @@ def prepare_engine():
 @asynccontextmanager
 async def lifespan(app):
     shutting_down.clear()
+    store.install_collection()
     store.recover_interrupted()
     for path in store.folder('designs').glob('*/design.json'):
         if store.read_json(path)['status'] in ('queued','designing'):

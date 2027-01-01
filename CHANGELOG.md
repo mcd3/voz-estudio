@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 2.1.4
+
+- Catálogo local de 30 voces de VoiceDesign con búsqueda, filtros, favoritas, escucha y selección para generar audio.
+- Instalación automática de las referencias incluidas y manual actualizado.
+
 ## 2.1.3
 
 - Tres lecturas en español y referencias de voz de hasta 30 segundos para registros nuevos.

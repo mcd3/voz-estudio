@@ -30,6 +30,21 @@ class DesignTests(unittest.TestCase):
         self.assertEqual(self.client.post('/api/designs',json=payload).status_code,422)
         self.assertEqual(self.client.get('/api/designs/not-valid/audio').status_code,400)
 
+    def test_collection_preserves_existing_voices_and_serves_audio(self):
+        items = self.client.get('/api/voices').json()
+        self.assertEqual(len(items), 30)
+        self.assertEqual(len({v['sha256'] for v in items}), 30)
+        for v in items:
+            self.assertEqual(v['collection'], 'estudio30')
+            response = self.client.get('/api/voices/' + v['id'] + '/reference')
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(response.content.startswith(b'RIFF'))
+        path = storage.voice_path(items[0]['id'])
+        storage.update(path, name='Personalizada')
+        storage.install_collection()
+        self.assertEqual(storage.read_json(path)['name'], 'Personalizada')
+        self.assertEqual(len(storage.voices()), 30)
+
     def test_preview_save_is_idempotent_and_voice_can_be_cloned(self):
         def create_preview(identifier):
             path=module.design_path(identifier)
@@ -51,7 +66,10 @@ class DesignTests(unittest.TestCase):
             self.assertEqual(first['id'],second['id'])
             self.assertEqual(first['transcript'],payload['text'])
             self.assertEqual(first['description'],payload['description'])
-            self.assertEqual(len(self.client.get('/api/voices').json()),1)
+            voices = self.client.get('/api/voices').json()
+            personal = [v['id'] for v in voices if v.get('collection') != 'estudio30']
+            self.assertEqual(personal, [first['id']])
+            self.assertEqual(len(voices), 31)
             record=self.client.post('/api/recordings',json=dict(voice_id=first['id'],text='Ahora hablamos con esta voz creada.')).json()
             deadline=time.monotonic()+15
             while time.monotonic()<deadline:
